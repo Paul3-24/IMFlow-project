@@ -2,8 +2,7 @@
 
 **Bohol Island State University – Candijay Campus · Instructional Materials Development Center (IMDC)**
 
-IMFlow gives faculty, reviewers and IMDC staff one clear path for submitting, checking, reviewing, revising, approving and archiving instructional materials. Version 2 adds the **IMFlow AI Assistant**: document analysis, a writing assistant, AI-assisted preliminary evaluation, a revision assistant, a chatbot and workflow insights. AI output is always labelled as a suggestion, and a person makes every official decision.
-
+IMFlow gives faculty, reviewers and IMDC staff one clear path for submitting, checking, reviewing, revising, approving and archiving instructional materials.
 Stack: PHP 8.1+ (PDO + pdo_pgsql, curl), PostgreSQL 13+, Bootstrap 5.3, Bootstrap Icons, Chart.js 4. There is no Composer and no build step.
 
 | Guide | What it covers |
