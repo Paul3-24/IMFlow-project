@@ -4,8 +4,6 @@
 
 IMFlow is a web system for the instructional materials (IM) process at BISU Candijay. Faculty submit materials, IMDC staff check them and assign reviewers, reviewers evaluate them, faculty revise, and the administrator records the final decision and archives approved materials.
 
-IMFlow also includes **IMFlow AI**, a set of assistive tools. They can analyze a document, compare it with a BISU template, check whether Intended Learning Outcomes (ILOs) match the content and assessments (using TF-IDF and Sentence-BERT), suggest review comments, and answer questions. **AI output is always labelled as a suggestion. People make every official decision:** the AI never approves, rejects, scores or changes the status of a material.
-
 This guide is written so that an adviser or panel member can install the system on a Windows laptop, sign in with ready-made accounts, and try the whole workflow in about 30 minutes.
 
 | Part | For |
@@ -13,9 +11,8 @@ This guide is written so that an adviser or panel member can install the system 
 | [A. Quick start (install and open)](#a-quick-start-windows--xampp) | Anyone running the system for the first time |
 | [B. Demo accounts](#b-demo-accounts) | Signing in as each role |
 | [C. Guided tour: try the whole workflow](#c-guided-tour-try-the-whole-workflow) | Seeing what each role does, step by step |
-| [D. Trying the AI features](#d-trying-the-ai-features) | ILO alignment, template check, AI assistant |
-| [E. Troubleshooting](#e-troubleshooting) | Common errors and fixes |
-| [F. Technical reference](#f-technical-reference) | Roles, workflow states, security, folders, deployment |
+| [D. Troubleshooting](#e-troubleshooting) | Common errors and fixes |
+| [E. Technical reference](#f-technical-reference) | Roles, workflow states, security, folders, deployment |
 
 More detail: [`docs/DATABASE.md`](docs/DATABASE.md) (database, pgAdmin, backups) and [`docs/AI.md`](docs/AI.md) (AI providers, privacy, every AI feature).
 
@@ -172,45 +169,9 @@ Sign in as **admin@bisu.edu.ph**.
 
 ---
 
-## D. Trying the AI features
-
-All AI pages are under **IMFlow AI** in the sidebar. Every result is labelled, and each one says what produced it.
-
-### D.1 ILO Alignment Check (TF-IDF vs Sentence-BERT)
-Any role can use it. Go to **IMFlow AI → ILO Alignment Check**.
-1. Choose **From a submission**, or choose **Upload a file** and pick a module. `Module_CC102_Python_Salvador.docx` from `BISU-Sample-IMs.zip` is a good test; any file in `storage\uploads\samples\` also works.
-2. Leave both methods ticked and click **Evaluate alignment**. A four-step progress bar appears (reading → finding ILOs, content and assessments → computing similarity → saving).
-3. The **Alignment Report** separates three kinds of information, each with its own coloured label:
-   - **Extracted**: the ILOs, lesson content and assessments found in the document. Nothing is added.
-   - **NLP model result**: TF-IDF and Sentence-BERT labels (*Aligned / Partially aligned / Not aligned*) and similarity scores, side by side, with a filter for where the two methods disagree.
-   - **AI explanation**: an optional plain-language summary with recommendations. It is checked against the results, and any statement that refers to an ILO or activity not in the document is removed.
-4. **Alignment across versions** shows whether a revision improved alignment.
-
-**Administrators** use **IMFlow AI → ILO Alignment Lab** to import and approve an expert-labelled dataset, run the TF-IDF vs Sentence-BERT experiment (accuracy, F1, Cohen's kappa, confusion matrices) and save versioned thresholds. IMFlow never picks the "better" method automatically. The current thresholds are **provisional** until an expert-labelled dataset is approved. The included demo dataset is only for trying the screen, so it can't be approved.
-
-### D.2 BISU template check
-**IMFlow AI → AI Document Analyzer** compares a document with the active BISU template published by the IMDC (structure, formatting such as Arial 12, single spacing and A4, content and writing). Each requirement is marked *Passed, Missing, Needs Improvement* or *Unable to Verify*. Anything the system can't check is never marked as passed. Administrators manage the templates under **BISU Templates**.
-
-### D.3 Other AI tools
-- **AI Writing Assistant**: suggestions you accept or reject, then a downloadable edited copy. The original file is never changed.
-- **AI Preliminary Evaluation** (reviewers): draft feedback for each criterion.
-- **AI Revision Comparison**: what changed between versions. The reviewer verifies it.
-- **Ask IMFlow AI** (the floating button): answers questions from IMDC-approved help articles only.
-- **AI Workflow Insights** (staff and admin): bottlenecks and pending work.
-
-Administrators can turn each tool on or off in **IMFlow AI → AI Configuration Settings**. If a tile shows *"Turned off"*, its switch is off there.
-
-### D.4 Using a real AI provider (optional)
-With `AI_PROVIDER=mock`, the AI text is produced by a rule-based demo engine. The NLP scores (TF-IDF and Sentence-BERT) are real either way, because they always run on your computer. To use Google Gemini:
-1. Create an API key in Google AI Studio.
-2. In `.env`, set `AI_PROVIDER=gemini` and `GEMINI_API_KEY=your-key`, then restart Apache.
-3. Sign in as admin → **AI Configuration Settings**, and record the **institutional authorization** to send document text to an external provider. Each request also asks the user to confirm.
-
-The API key stays on the server in `.env`. It is never sent to the browser. Other providers (Anthropic, OpenAI, any OpenAI-compatible server) are covered in [`docs/AI.md`](docs/AI.md).
-
 ---
 
-## E. Troubleshooting
+## D. Troubleshooting
 
 | What you see | What to do |
 |---|---|
@@ -232,11 +193,11 @@ The API key stays on the server in `.env`. It is never sent to the browser. Othe
 
 ---
 
-## F. Technical reference
+## E. Technical reference
 
 **Stack:** PHP 8.1+ (PDO, pdo_pgsql, curl, zip), PostgreSQL 13+, Bootstrap 5.3, Bootstrap Icons, Chart.js 4, and Python 3 with ONNX Runtime for Sentence-BERT (optional). There is no Composer and no build step.
 
-### F.1 Roles and permissions
+### E.1 Roles and permissions
 
 | Capability | Faculty | Reviewer | IMDC Personnel | Admin |
 |---|:-:|:-:|:-:|:-:|
@@ -255,7 +216,7 @@ The API key stays on the server in `.env`. It is never sent to the browser. Othe
 
 Permissions are checked on the server for every page, action and API call (`includes/auth.php` → `ROLE_PERMISSIONS`, `services/AIService.php` → `FEATURES`). Hiding a sidebar link is not what protects a page.
 
-### F.2 Workflow states
+### E.2 Workflow states
 ```
 Draft → Submitted → Under Initial Checking → Awaiting Reviewer Assignment → Under Review
       ↘ (incomplete) Revision Required ← (reviewer requests revisions / admin decision)
@@ -265,7 +226,7 @@ Under Review | Resubmitted → Approved → Archived
 ```
 Every status change is stored in `submission_status_history`. No AI feature changes a status, a score or a decision.
 
-### F.3 Configuration (`.env`)
+### E.3 Configuration (`.env`)
 `config/config.php` and `config/ai.php` read these values with `getenv()`. Real environment variables (Apache `SetEnv`, Windows system variables) override `.env`.
 
 | Setting | Purpose |
@@ -280,14 +241,14 @@ Every status change is stored in `submission_status_history`. No AI feature chan
 
 Never share or commit `.env`. The bundled `.htaccess` blocks web access to it.
 
-### F.4 Upgrading an existing database (keeps data)
+### E.4 Upgrading an existing database (keeps data)
 Already have an older IMFlow database with real data? Don't run `imflow.sql`. Run only the migrations you haven't applied yet. Both are safe to run more than once:
 ```bat
 psql -U postgres -d imflow -f database\migrations\002_bisu_templates.sql
 psql -U postgres -d imflow -f database\migrations\003_alignment.sql
 ```
 
-### F.5 Security
+### E.5 Security
 - Passwords are hashed with `password_hash()`. Every query is a prepared PDO statement, and every POST (including the JSON APIs) needs a CSRF token.
 - Database and AI credentials live in environment variables or `.env`, never in the source code or the browser. All AI calls are made by the PHP server.
 - Session cookies are HttpOnly and SameSite, with ID regeneration and idle timeouts. A Content-Security-Policy blocks inline scripts.
@@ -295,7 +256,7 @@ psql -U postgres -d imflow -f database\migrations\003_alignment.sql
 - AI safeguards: per-feature switches, role checks, hourly and daily limits per user, input size caps, and redaction of emails, phone numbers and ID numbers. Content goes to an external provider only after institutional authorization plus confirmation on each request. Every AI request is logged.
 - `.htaccess` blocks `/config`, `/includes`, `/services`, `/controllers`, `/database`, `/docs`, `/storage`, `/nlp` and `.env`.
 
-### F.6 Folder structure
+### E.6 Folder structure
 ```
 imflow/
 ├── index.php, login.php, register.php, forgot-password.php, reset-password.php, logout.php
@@ -322,10 +283,10 @@ imflow/
 └── storage/                uploads/ (incl. samples/) and logs/ – writable, not web-accessible
 ```
 
-### F.7 Email
+### E.7 Email
 XAMPP usually has no mail server, so outgoing messages are written to `storage/logs/mail.log`. In Demo mode, password-reset links are also shown on screen. To send real email, configure SMTP in `php.ini`/`sendmail.ini` and turn on *Send e-mail via PHP mail()* in System Settings.
 
-### F.8 Before using real data
+### E.8 Before using real data
 1. Change or deactivate the demo accounts, and turn **Demo mode** off in System Settings.
 2. Set `APP_ENV=production` and use HTTPS. Cookies become `Secure` automatically.
 3. Keep credentials in the server environment, or in a `.env` that only the web server can read.
